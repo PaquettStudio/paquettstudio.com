@@ -123,6 +123,7 @@ function contextFor(page, pages, site, strings, partials) {
     year: new Date().getFullYear(),
     url: urlFor(lang.prefix, meta.path),
     ogLocale: OG_LOCALES[lang.code] ?? lang.code,
+    ogImage: meta.ogImage ?? '/assets/img/og-image.png',
     robotsHtml: meta.noindex ? '<meta name="robots" content="noindex">' : '',
     links,
     alternatesHtml: alternatesHtml(page, pages, site),
