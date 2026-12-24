@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<meta name="description" content="Drop your line, steer the lure and bring home something rare. A two-minute taste of Abyss Angler, right in your browser.">
+<meta name="theme-color" content="#1b86c4">
+<title>Play Abyss Angler</title>
+<link rel="icon" href="art/icon.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" role="img" aria-label="Abyss Angler mini game: steer the lure left and right to catch fish"></canvas>
+  <button id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9v6h4l5 4.5v-15L7 9z"/><path class="on" d="M15 8.5a5 5 0 0 1 0 7M17.6 5.8a9 9 0 0 1 0 12.4"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>
+  </button>
+  <button id="get" type="button" hidden>Get the game</button>
+  <section id="shop" hidden aria-label="Upgrades">
+    <div class="line"><img data-art="u_line" alt="" width="46" height="46"><p>Longer line<span id="line-to"></span></p><b><i id="line-cost"></i><img data-art="coin" alt="coins" width="22" height="22"></b></div>
+    <p id="shop-note"></p>
+    <div class="picks">
+      <button type="button" class="pick" id="pick-net"><img data-art="u_net" alt="" width="64" height="64">Trawl net<span></span><b><img data-art="coin" alt="coins" width="20" height="20"><i></i></b></button>
+      <button type="button" class="pick" id="pick-sonar"><img data-art="u_sonar" alt="" width="64" height="64">Sonar<span></span><b><img data-art="coin" alt="coins" width="20" height="20"><i></i></b></button>
+      <button type="button" class="pick" id="pick-luck"><img data-art="u_luck" alt="" width="64" height="64">Lucky bait<span></span><b><img data-art="coin" alt="coins" width="20" height="20"><i></i></b></button>
+    </div>
+    <div class="clock"><i></i></div>
+  </section>
+  <section id="end" hidden aria-labelledby="end-title">
+    <div class="card">
+      <div>
+      <img id="end-icon" alt="" width="104" height="104">
+      <h1 id="end-title">Abyss Angler</h1>
+      <p id="end-line"></p>
+      <div class="haul"><div><img id="end-fish" alt=""><span id="end-label"></span></div><div><span>You earned</span><b><img data-art="coin" alt="Coins" width="32" height="32"><i id="end-coins"></i></b></div></div>
+      <p id="end-run" hidden></p>
+      <p class="tag">Every dive goes deeper. So does what is swimming down there.</p>
+      </div>
+      <div>
+      <div class="stores">
+        <a id="ios" href="https://apps.apple.com/app/id6801600805" target="_blank" rel="noopener"><img src="art/app-store.svg" alt="Download on the App Store"></a>
+        <a id="android" href="https://play.google.com/store/apps/details?id=com.paquettstudio.abyssangler" target="_blank" rel="noopener"><img src="art/google-play.svg" alt="Get it on Google Play"></a>
+      </div>
+      <button class="btn blue" id="again" type="button">Play again</button>
+      <p class="legal">Apple and the Apple Logo are trademarks of Apple Inc., registered in the U.S. and other countries. Google Play is a trademark of Google LLC.</p>
+      </div>
+    </div>
+  </section>
+  <noscript>This little game needs JavaScript.</noscript>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

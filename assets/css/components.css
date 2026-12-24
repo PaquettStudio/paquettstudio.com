@@ -191,6 +191,7 @@
 .title-game { margin: 0 0 0.3em; font: 800 clamp(2.4rem, 9vw, 6rem)/0.95 var(--font-display); }
 .store-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
 .store-badges a { display: inline-flex; align-items: center; min-height: 44px; border-radius: 10px; }
+.store-badges a.btn { min-height: 50px; border-radius: 999px; }
 .store-badges img { height: 50px; width: auto; }
 /* The Play badge PNG carries its own transparent padding; scale it so both badges look the same size */
 .store-badges .badge-google { height: 74px; margin: -12px -10px; }
@@ -224,6 +225,45 @@
 .gallery-btn.prev { left: -12px; }
 .gallery-btn.next { right: -12px; }
 @media (max-width: 899px) { .gallery-btn { display: none; } }
+
+/* Browser mini game: a phone-shaped box, text beside it on wide screens. Nothing loads until Play is pressed. */
+.play-web { display: grid; justify-items: center; gap: 24px; padding-top: 0; text-align: center; }
+.play-web-head h2 { margin-bottom: 0.35em; text-wrap: balance; }
+.play-web-head .lead { margin: 0 auto; }
+.play-frame {
+  /* 360×600 at most; shrinks on short screens so the whole box stays in view under the header */
+  position: relative; width: min(360px, 100%, max(264px, (100vh - var(--header-h) - 40px) * 0.6)); aspect-ratio: 3 / 5;
+  overflow: hidden; border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.18); background: #0b0820;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 40px rgba(123, 92, 255, 0.25);
+}
+.play-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.play-cover {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px;
+  width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: #fff;
+}
+.play-cover img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 81% center; transition: transform 0.6s ease; }
+.play-cover:hover img { transform: scale(1.04); }
+/* The picture would paint over an outline, so the focus ring is drawn on top of it */
+.play-cover:focus-visible::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 4px solid var(--gold); border-radius: var(--radius); }
+.play-cover-btn {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 96px; height: 96px; margin-top: 24%;
+  border-radius: 999px; background: linear-gradient(90deg, #c01f74, #5b3fe0 55%, #0e7aa8);
+  box-shadow: 0 0 40px rgba(255, 63, 164, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.play-cover-btn svg { width: 46px; height: 46px; }
+.play-cover-label { position: relative; z-index: 1; padding: 9px 14px 9px 18px; border-radius: 999px; background: rgba(10, 8, 20, 0.78); font: 600 0.9rem/1 var(--font-body); letter-spacing: 0.3em; text-transform: uppercase; }
+.no-js .play-cover { display: none; }
+.play-noscript { margin: 0; padding: 40% 20px 0; color: var(--text-soft); }
+@media (min-width: 860px) {
+  .play-web {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head frame" "more frame"; grid-template-rows: 1fr 1fr;
+    column-gap: 64px; justify-items: start; text-align: left;
+  }
+  .play-web-head { grid-area: head; align-self: end; }
+  .play-web-head .lead { margin-inline: 0; }
+  .play-web-more { grid-area: more; align-self: start; }
+  .play-frame { grid-area: frame; width: min(360px, max(264px, (100vh - var(--header-h) - 40px) * 0.6)); }
+}
 
 .official-card { display: grid; justify-items: start; gap: 18px; padding: clamp(24px, 5vw, 48px); border-color: rgba(255, 207, 122, 0.35); }
 .official-head { display: flex; align-items: center; gap: 14px; }

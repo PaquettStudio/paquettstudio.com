@@ -10,6 +10,8 @@ export function expectedPaths(languages) {
   return [...languages.flatMap(lang => PAGE_PATHS.map(p => lang.prefix + p)), '/404.html'];
 }
 
+// The mini game is an app shown inside a site page, not a page of its own: it has no site footer or translations.
+const EMBEDDED_APP = /^games\/[^/]+\/play\//;
 const MARKER = '[[DE COMPLETAT]]';
 const TEXT_EXT = /\.(html|css|js|mjs|json|xml|txt|svg)$/;
 const RESOURCE_RELS = /\b(stylesheet|preload|modulepreload|icon|apple-touch-icon|manifest)\b/;
@@ -42,13 +44,14 @@ function exists(files, urlPath) {
 function checkHtml(rel, html, files, errors, languages) {
   if (!/<title>[^<]*\S[^<]*<\/title>/.test(html)) errors.push(`Missing <title> in ${rel}`);
   if (!/<meta\s+name="description"\s+content="[^"]+"/.test(html)) errors.push(`Missing meta description in ${rel}`);
-  if (rel !== '404.html' && languages.length > 1) {
+  const embedded = EMBEDDED_APP.test(rel);
+  if (rel !== '404.html' && !embedded && languages.length > 1) {
     for (const code of [...languages.map(l => l.code), 'x-default']) {
       if (!html.includes(`hreflang="${code}"`)) errors.push(`Missing hreflang ${code} in ${rel}`);
     }
   }
   const footer = html.match(/<footer\b[\s\S]*<\/footer>/)?.[0] ?? '';
-  if (!['Paquett Studio Ltd', 'Company No.', 'Registered office'].every(s => footer.includes(s))) {
+  if (!embedded && !['Paquett Studio Ltd', 'Company No.', 'Registered office'].every(s => footer.includes(s))) {
     errors.push(`Footer incomplete in ${rel}`);
   }
   if (html.includes('®')) errors.push(`Registered mark ® in ${rel}`);

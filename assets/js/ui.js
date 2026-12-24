@@ -105,6 +105,23 @@ export function initGallery(doc) {
   }
 }
 
+// The browser mini game: its page (and sound) is only loaded once the visitor presses Play.
+export function initPlayFrame(doc) {
+  for (const box of doc.querySelectorAll('[data-play-frame]')) {
+    const start = box.querySelector('[data-play-start]');
+    start?.addEventListener('click', () => {
+      const frame = doc.createElement('iframe');
+      frame.title = box.dataset.playTitle;
+      frame.allow = 'autoplay';
+      // Hand the keyboard to the game, so arrows and space work straight away.
+      frame.addEventListener('load', () => frame.focus(), { once: true });
+      frame.src = box.dataset.playSrc;
+      start.replaceWith(frame);
+      frame.focus();
+    });
+  }
+}
+
 // Touch has no hover, so a tap triggers the glitch for a moment.
 export function initGlitchTap(doc) {
   for (const el of doc.querySelectorAll('.glitch-on-hover')) {

@@ -1,4 +1,4 @@
-import { initMenu, initReveal, initTilt, initGlitchTap, initGallery } from './ui.js';
+import { initMenu, initReveal, initTilt, initGlitchTap, initGallery, initPlayFrame } from './ui.js';
 import { initLangSwitch } from './i18n.js';
 import { createSfx } from './sfx.js';
 import { createInput } from './fx/input.js';
@@ -17,6 +17,7 @@ initReveal(document);
 initTilt(document);
 initGlitchTap(document);
 initGallery(document);
+initPlayFrame(document);
 
 const sfx = createSfx({ storage, AudioCtx: window.AudioContext ?? window.webkitAudioContext });
 // The idle game plays its sounds through this instance, so the header switch controls them too.

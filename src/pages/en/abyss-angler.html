@@ -8,6 +8,7 @@
     <p class="lead">A fishing game about going a little deeper than you probably should.</p>
     <p class="hero-news">The island update is out now.</p>
     <div class="store-badges">
+      <a class="btn btn-primary" href="#play-now">Play in your browser</a>
       <a href="{{ site.games.abyssAngler.appStore }}"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" width="150" height="50"></a>
       <a href="{{ site.games.abyssAngler.googlePlay }}"><img class="badge-google" src="/assets/img/badges/google-play-en.png" alt="Get it on Google Play" width="194" height="75"></a>
     </div>
@@ -48,6 +49,25 @@
     </div>
     <button class="gallery-btn prev" type="button" aria-label="Previous screenshot" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="gallery-btn next" type="button" aria-label="Next screenshot" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</section>
+
+<section id="play-now" class="section play-web" aria-labelledby="play-web-title">
+  <div class="play-web-head">
+    <p class="kicker">Mini game</p>
+    <h2 id="play-web-title">Play it right here</h2>
+    <p class="lead">A tiny taste of Abyss Angler in your browser. Nothing to install.</p>
+  </div>
+  <div class="play-frame" data-play-frame data-play-src="/games/abyss-angler/play/" data-play-title="Abyss Angler mini game">
+    <button class="play-cover" type="button" aria-label="Play the Abyss Angler mini game" data-play-start>
+      <img src="/assets/img/abyss/key-art.webp?v=2" alt="" width="1152" height="1200" loading="lazy" decoding="async">
+      <span class="play-cover-btn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <span class="play-cover-label" aria-hidden="true">Play</span>
+    </button>
+    <noscript><p class="play-noscript">The mini game needs JavaScript.</p></noscript>
+  </div>
+  <div class="play-web-more">
+    <a class="btn btn-ghost" href="/games/abyss-angler/play/">Open full screen</a>
   </div>
 </section>
 

@@ -160,6 +160,8 @@ export async function build({ root = process.cwd(), outDir, languages } = {}) {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await cp(join(root, 'assets'), join(outDir, 'assets'), { recursive: true });
+  // Self-contained apps (the browser mini game) are published byte for byte, at the same path as under static/.
+  await cp(join(root, 'static'), outDir, { recursive: true });
 
   const files = [];
   for (const page of pages) {
