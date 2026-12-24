@@ -10,7 +10,7 @@ export function expectedPaths(languages) {
   return [...languages.flatMap(lang => PAGE_PATHS.map(p => lang.prefix + p)), '/404.html'];
 }
 
-// The mini game is an app shown inside a site page, not a page of its own: it has no site footer or translations.
+// The mini game exists in English only (its texts are not translated), so it has no language alternates to link.
 const EMBEDDED_APP = /^games\/[^/]+\/play\//;
 const MARKER = '[[DE COMPLETAT]]';
 const TEXT_EXT = /\.(html|css|js|mjs|json|xml|txt|svg)$/;
@@ -51,7 +51,7 @@ function checkHtml(rel, html, files, errors, languages) {
     }
   }
   const footer = html.match(/<footer\b[\s\S]*<\/footer>/)?.[0] ?? '';
-  if (!embedded && !['Paquett Studio Ltd', 'Company No.', 'Registered office'].every(s => footer.includes(s))) {
+  if (!['Paquett Studio Ltd', 'Company No.', 'Registered office'].every(s => footer.includes(s))) {
     errors.push(`Footer incomplete in ${rel}`);
   }
   if (html.includes('®')) errors.push(`Registered mark ® in ${rel}`);

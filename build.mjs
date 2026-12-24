@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderTemplate, escapeHtml } from './lib/template.mjs';
 import { collectPages, outputPathFor, urlFor } from './lib/pages.mjs';
 import { sitemapXml } from './lib/seo.mjs';
+import { LEGAL_LINE_MARK } from './scripts/sync-mini-game.mjs';
 
 const DOMAIN = 'paquettstudio.com';
 const OG_LOCALES = { en: 'en_GB', ro: 'ro_RO' };
@@ -144,6 +145,14 @@ function assertSafeOutDir(root, outDir) {
   }
 }
 
+// The mini game's own page shows the company details of the site footer, taken from the layout so they never differ.
+async function fillLegalLine(file, layout, site) {
+  const line = layout.match(/<p class="legal-line">[\s\S]*?<\/p>/)?.[0];
+  const html = await readFile(file, 'utf8');
+  if (!line || !html.includes(LEGAL_LINE_MARK)) throw new Error(`No company details for ${file}: run scripts/sync-mini-game.mjs`);
+  await writeFile(file, html.replace(LEGAL_LINE_MARK, renderTemplate(line, { year: new Date().getFullYear(), site })));
+}
+
 // `languages` (codes) overrides site.json's enabledLanguages, e.g. to build a dormant translation.
 export async function build({ root = process.cwd(), outDir, languages } = {}) {
   outDir = outDir ?? join(root, 'site');
@@ -160,8 +169,9 @@ export async function build({ root = process.cwd(), outDir, languages } = {}) {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await cp(join(root, 'assets'), join(outDir, 'assets'), { recursive: true });
-  // Self-contained apps (the browser mini game) are published byte for byte, at the same path as under static/.
+  // Self-contained apps (the browser mini game) are published at the same path as under static/.
   await cp(join(root, 'static'), outDir, { recursive: true });
+  await fillLegalLine(join(outDir, 'games/abyss-angler/play/index.html'), layout, site);
 
   const files = [];
   for (const page of pages) {

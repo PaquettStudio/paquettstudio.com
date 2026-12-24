@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { checkSite } from './check-site.mjs';
+import { syncMiniGame } from '../scripts/sync-mini-game.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GAME = 'games/abyss-angler/play';
@@ -30,17 +31,45 @@ test('nothing of the mini game loads before Play is pressed', () => {
   assert.ok(page.includes(`data-play-src="/${GAME}/"`));
 });
 
-test('the mini game is published byte for byte', async () => {
-  for (const file of ['index.html', 'game.js', 'style.css', 'fira.woff']) {
+test('the mini game is published as copied, with only the company details filled in', async () => {
+  for (const file of ['game.js', 'style.css', 'fira.woff']) {
     assert.deepEqual(await readFile(join(out, GAME, file)), await readFile(join(root, 'static', GAME, file)), file);
   }
+  const rest = html => html.replace(/<p class="legal-line">.*<\/p>|<!--legal-line-->/, '');
+  assert.equal(rest(await readFile(join(out, GAME, 'index.html'), 'utf8')), rest(await readFile(join(root, 'static', GAME, 'index.html'), 'utf8')));
 });
 
-test('the release gate asks no footer of the embedded game, but still rejects external resources there', async () => {
+test('the game opened on its own shows the same company line as the site footer, and the way back', async () => {
+  const line = html => html.match(/<p class="legal-line">.*<\/p>/)?.[0];
+  const game = await readFile(join(out, GAME, 'index.html'), 'utf8');
+  assert.ok(line(page).includes('Company No.'));
+  assert.equal(line(game), line(page));
+  assert.ok(game.includes('<a href="/games/abyss-angler/">Back to paquettstudio.com</a>'));
+  assert.ok(game.includes("script-src 'self';"));
+  assert.ok(!/<script(?![^>]*\bsrc=)/.test(game), 'no inline script: the game page forbids it');
+});
+
+test('copying a new version of the game is repeatable and adds the company line once', async () => {
+  const source = await mkdtemp(join(tmpdir(), 'mini-src-'));
+  const target = join(await mkdtemp(join(tmpdir(), 'mini-dst-')), 'play');
+  await writeFile(join(source, 'index.html'), '<!DOCTYPE html>\r\n<html><head>\r\n<title>New</title>\r\n</head>\r\n<body><main id="stage"></main></body></html>\r\n');
+  await writeFile(join(source, 'game.js'), '// another version');
+  await writeFile(join(source, 'style.css'), 'body{}');
+  await syncMiniGame(source, target);
+  const first = await readFile(join(target, 'index.html'), 'utf8');
+  await syncMiniGame(source, target);
+  assert.equal(await readFile(join(target, 'index.html'), 'utf8'), first);
+  assert.equal(await readFile(join(target, 'game.js'), 'utf8'), '// another version');
+  for (const once of ['mini-game-frame.css', 'mini-game-frame.js', '<footer class="site-line">', '<!--legal-line-->']) {
+    assert.equal(first.split(once).length, 2, once);
+  }
+  await assert.rejects(syncMiniGame(target, join(target, '..', 'again')), /already carries/);
+});
+
+test('the release gate asks the game page for the company footer, and rejects external resources there', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'embed-gate-'));
   await mkdir(join(dir, GAME), { recursive: true });
   await writeFile(join(dir, GAME, 'index.html'), '<title>T</title><meta name="description" content="D"><script src="https://cdn.example.com/x.js"></script>');
-  const errors = await checkSite(dir, { strict: true });
-  const about = errors.filter(e => e.includes(GAME));
-  assert.deepEqual(about, [`External resource in ${GAME}/index.html: https://cdn.example.com/x.js`]);
+  const about = (await checkSite(dir, { strict: true })).filter(e => e.includes(GAME));
+  assert.deepEqual(about.sort(), [`External resource in ${GAME}/index.html: https://cdn.example.com/x.js`, `Footer incomplete in ${GAME}/index.html`]);
 });
