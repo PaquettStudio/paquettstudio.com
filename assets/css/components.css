@@ -227,12 +227,13 @@
 @media (max-width: 899px) { .gallery-btn { display: none; } }
 
 /* Browser mini game: a phone-shaped box, text beside it on wide screens. Nothing loads until Play is pressed. */
-.play-web { display: grid; justify-items: center; gap: 24px; padding-top: 0; text-align: center; }
+.play-web { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 24px; padding-top: 0; text-align: center; }
 .play-web-head h2 { margin-bottom: 0.35em; text-wrap: balance; }
 .play-web-head .lead { margin: 0 auto; }
 .play-frame {
-  /* 360×600 at most; shrinks on short screens so the whole box stays in view under the header */
-  position: relative; width: min(360px, 100%, max(264px, (100vh - var(--header-h) - 40px) * 0.6)); aspect-ratio: 3 / 5;
+  /* 360×600 ideally, 320 wide at least (on the narrowest phones it reaches past the page margin);
+     on short screens it shrinks towards that minimum to stay in view under the header */
+  position: relative; width: clamp(320px, min(100%, (100vh - var(--header-h) - 40px) * 0.6), 360px); aspect-ratio: 3 / 5;
   overflow: hidden; border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.18); background: #0b0820;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 40px rgba(123, 92, 255, 0.25);
 }
@@ -262,7 +263,7 @@
   .play-web-head { grid-area: head; align-self: end; }
   .play-web-head .lead { margin-inline: 0; }
   .play-web-more { grid-area: more; align-self: start; }
-  .play-frame { grid-area: frame; width: min(360px, max(264px, (100vh - var(--header-h) - 40px) * 0.6)); }
+  .play-frame { grid-area: frame; width: clamp(320px, (100vh - var(--header-h) - 40px) * 0.6, 360px); }
 }
 
 .official-card { display: grid; justify-items: start; gap: 18px; padding: clamp(24px, 5vw, 48px); border-color: rgba(255, 207, 122, 0.35); }

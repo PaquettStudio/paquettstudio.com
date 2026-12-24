@@ -114,12 +114,27 @@ export function initPlayFrame(doc) {
       frame.title = box.dataset.playTitle;
       frame.allow = 'autoplay';
       // Hand the keyboard to the game, so arrows and space work straight away.
-      frame.addEventListener('load', () => frame.focus(), { once: true });
+      frame.addEventListener('load', () => {
+        frame.focus();
+        pauseOffScreen(doc.defaultView, frame);
+      }, { once: true });
       frame.src = box.dataset.playSrc;
       start.replaceWith(frame);
       frame.focus();
     });
   }
+}
+
+// Scrolled out of view, the game is told its page is hidden: it already pauses and goes quiet then.
+function pauseOffScreen(win, frame) {
+  if (!win.IntersectionObserver) return;
+  new win.IntersectionObserver(entries => {
+    const page = frame.contentDocument;
+    if (!page) return;
+    if (entries.at(-1).isIntersecting) delete page.hidden;
+    else Object.defineProperty(page, 'hidden', { configurable: true, get: () => true });
+    page.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+  }).observe(frame);
 }
 
 // Touch has no hover, so a tap triggers the glitch for a moment.

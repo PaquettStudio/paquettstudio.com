@@ -9,7 +9,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
   const SHORT = !!window.ABYSS_SHORT || q.get("scurt") === "1";
   const canvas = document.getElementById("c"), stage = document.getElementById("stage");
   const g = canvas.getContext("2d", { alpha: false });
-  const elEnd = document.getElementById("end"), elMute = document.getElementById("mute"), elShop = document.getElementById("shop"), elGet = document.getElementById("get");
+  const elEnd = document.getElementById("end"), elMute = document.getElementById("mute"), elShop = document.getElementById("shop"), elGet = document.getElementById("get"), elSkip = document.getElementById("skip");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FONT = '"Fira Game","Arial Narrow",system-ui,sans-serif';
   const W = 390;
@@ -110,6 +110,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     fast: [.42, t => { let v = 0; for (let i = 0; i < 12; i++) { const l = t - .4 * (1 - Math.pow(1 - i / 12, 1.6)); if (l > 0) v += (noise(l, 60 + i) * .35 + sin(l, 1500 + i * 110) * .3) * dec(l, 170); } return v; }],
     escape: [.5, t => slide(t, 520, 1240, .5) * Math.sin(Math.PI * t / .5) * (.7 + .3 * sin(t, 13)) * .32],
     legend: [2.1, t => chord(t, [262, 392, 523, 659, 784, 1047, 1319], .105, 2.3, .35) * .15 + sin(t, 98) * dec(t, 4) * .3 + bell(t, 1.5, .5, 1.3) * .25 * Math.min(1, t * 2)],
+    skip: [.3, t => (slide(t, 300, 560, .16) * dec(t, 13) + (t > .1 ? noise(t - .1, 77) * dec(t - .1, 34) * .5 : 0)) * .55],
     store: [.24, t => (sin(t, 740) * dec(t, 20) + (t > .08 ? sin(t - .08, 988) * dec(t - .08, 16) : 0)) * .4],
     fanfare: [1.25, t => chord(t, [392, 494, 587, 784], .09, 4.5, .3) * .32 + (t > .42 ? chord(t - .42, [784, 988, 1175], 0, 4, .25) * .15 : 0)]
   };
@@ -182,8 +183,8 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
       pool: [["ventshrimp", 3, "trio"], ["yeti", 2, "calm"], ["deephatchet", 3, "shy"], ["whipnose", 3, "drift"], ["chimaera", 1, "drift"]] }
   ];
   const DIVES = SHORT ? SHORT_DIVES : LONG_DIVES, DEEP = SHORT ? 420 : 1000, EDGES = [0].concat(LONG_DIVES.map(d => d.max));
-  const LINE_COST = [60, 180, 600, 1500, 3500], PICK_COST = [90, 350, 1000, 2400, 5000];
-  const REC = ["net", "sonar", "net", "luck", "net"], PICK_TIME = 7;
+  const PICK_COST = [35, 180, 320, 900, 2000];
+  const REC = ["net", "sonar", "net", "luck", "net"];
   const cap = () => SHORT ? 6 : S.net;
   const BOAT = { x: 124, w: 262 };
   BOAT.h = BOAT.w * 658 / 800; BOAT.top = -BOAT.h * .93;
@@ -195,7 +196,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     S = {
       phase: "start", t: 0, time: 0, dive: 0, x: HANG.x, y: HANG.y, vx: 0, vy: 0, cam: -430, bag: [], coins: 0, shown: 0, combo: 0, best: 0, comboT: 0,
       shield: 0, shake: 0, slow: 0, flash: 0, epic: false, top: null, total: 0, count: 0, reelAcc: 0, deepest: 0, bumpBag: 0, bumpCoin: 0, sparkT: 0, sold: 0, soldN: 0,
-      net: 3, sonar: 0, luck: 0, deepMax: 0, fast: false, bitten: 0, sharkSeen: false, hold: false, bumpTop: 0, tapT: -9, picks: [], idle: 0, steer: 0, px: null
+      net: 3, sonar: 0, luck: 0, deepMax: 0, fast: false, bitten: 0, sharkSeen: false, hold: false, bumpTop: 0, tapT: -9, picks: [], log: []
     };
     sharks = []; elShop.hidden = true; elGet.hidden = true;
     fish = []; fx = []; texts = []; coins = []; banner = null;
@@ -204,7 +205,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     elEnd.hidden = true;
     S.guide = !ptr.steered;
   }
-  const camStart = () => -Math.max(H * .56, 446);
+  const camStart = () => -Math.min(Math.max(H * .56, 446), H - 175);
   const D = () => DIVES[S.dive];
   const metres = y => { const d = D(), p = d.plunge || 0, f = d.from || 0; return clamp(p && y < p ? y / p * f : f + (y - p) / (d.len - p) * (d.max - f), 0, d.max); };
   const yOf = m => { const d = D(), p = d.plunge || 0, f = d.from || 0; return m < f ? m / f * p : p + (m - f) / (d.max - f) * (d.len - p); };
@@ -413,7 +414,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
   function single(tag, s, x, y, size, d) { texts = texts.filter(p => p.tag !== tag); texts.push({ tag, s, x, y, col: "#ffc24a", size, t: 0, d, vy: -26 }); }
   function float(s, x, y, col, size) { texts.push({ s, x, y, col, size, t: 0, d: 1.05, vy: -62 }); }
   const still = () => ENTRY;
-  let om = null;
+  let om = null, saver = false;
   function pilot() {
     if (S.phase === "down") {
       const gem = fish.find(f => f.beh === "gem");
@@ -458,13 +459,11 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     if (banner) { banner.t += dtReal; if (banner.t > banner.d) banner = null; }
     if (ptr.key) ptr.x = clamp(ptr.x + ptr.key * 430 * dt, 40, W - 40);
     S.bumpTop *= Math.exp(-dtReal * 5);
-    if (S.phase === "down" || S.phase === "up") { if (S.px !== null) S.steer += Math.abs(ptr.x - S.px); S.px = ptr.x; } else S.px = null;
     const swim = S.phase === "down" || S.phase === "up";
     if (AUTO && swim) ptr.x = om ? om(S.time) : pilot();
     if (S.phase === "start") {
-      const wait = S.dive === 0 ? (AUTO ? 1.3 : 3) : 1.5;
       S.x = HANG.x + Math.sin(S.time * 2.1) * 5; S.y = HANG.y + Math.sin(S.time * 3) * 3;
-      if (S.t > wait && (S.dive === 0 || ptr.used || AUTO)) cast();
+      if (AUTO && S.t > (S.dive === 0 ? 1.3 : 1.5)) cast();
     } else if (S.phase === "cast") {
       const t = Math.min(1, S.t / .62);
       S.x = lerp(S.cx, ENTRY, ease(t));
@@ -552,10 +551,8 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
       }
     } else if (S.phase === "shop") {
       S.x = HANG.x + Math.sin(S.time * 2.1) * 5; S.y = HANG.y + Math.sin(S.time * 3) * 3;
-      const left = PICK_TIME - S.t;
       if (!S.picked) {
-        elShop.style.setProperty("--left", clamp(left / PICK_TIME, 0, 1).toFixed(3));
-        if (S.t > (AUTO && om !== still ? (om ? 2.6 : 2) : PICK_TIME) || !affordable().length && S.t > 2) choose(null);
+        if (AUTO && S.t > 2.6) { const a = affordable(); choose(saver ? null : om === still ? a[0] || null : om ? a[Math.floor(rnd() * a.length)] || null : recommended()); }
       } else if (S.t > S.picked + .75) {
         elShop.hidden = true;
         S.dive++; ptr.x = ENTRY;
@@ -602,36 +599,36 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
   const pickCost = k => Math.round(PICK_COST[S.dive] * (k === "net" ? 1.2 : k === "luck" ? .9 : 1) / 10) * 10;
   const affordable = () => Object.keys(PICKS).filter(k => S.coins >= pickCost(k));
   function openShop() {
-    S.idle = S.steer < 30 ? S.idle + 1 : 0; S.steer = 0;
-    if (S.idle >= 3) return finish();
     phase("shop");
     S.picked = 0; banner = null;
-    const cost = Math.min(LINE_COST[S.dive], Math.floor(S.coins / 2)), nx = DIVES[S.dive + 1];
-    S.coins -= cost; S.bumpCoin = 1;
     snd("line", .7, 1);
-    document.getElementById("line-to").textContent = D().max + " m → " + nx.max + " m";
-    document.getElementById("line-cost").textContent = "−" + nice(cost);
-    const rec = recommended();
+    document.getElementById("line-to").textContent = D().max + " m → " + DIVES[S.dive + 1].max + " m";
     for (const k of Object.keys(PICKS)) {
       const b = document.getElementById("pick-" + k);
       b.querySelector("span").textContent = PICKS[k].say();
       b.querySelector("i").textContent = nice(pickCost(k));
       b.disabled = S.coins < pickCost(k);
-      b.className = "pick" + (k === rec ? " rec" : "");
+      b.className = "pick";
     }
-    document.getElementById("shop-note").textContent = affordable().length ? "Pick one for the next dive" : "Not enough coins for more. Go deeper!";
-    elShop.style.setProperty("--left", 1);
+    const n = affordable().length;
+    S.log.push([S.dive, S.coins, n]);
+    document.getElementById("shop-coins").textContent = nice(S.coins);
+    document.getElementById("shop-say").textContent = n ? "to spend. Your pick!" : "is not enough yet";
+    elSkip.disabled = false; elSkip.classList.remove("gone");
+    elSkip.textContent = n ? "Save coins & dive" : "Dive deeper";
     elShop.hidden = false; elGet.hidden = false;
   }
   function recommended() { const a = affordable(), k = REC[S.dive]; return a.includes(k) ? k : a[0] || null; }
   function choose(k) {
-    if (S.phase !== "shop" || S.picked) return;
-    k = k || (AUTO && om && om !== still ? affordable()[Math.floor(rnd() * affordable().length)] : recommended());
-    S.picked = Math.max(.01, S.t);
-    if (!k || S.coins < pickCost(k)) return;
+    if (S.phase !== "shop" || S.picked || S.t < .35 || (k && S.coins < pickCost(k))) return;
+    S.picked = S.t;
+    if (!k) { snd("skip", .6, 1); return; }
     S.coins -= pickCost(k); S.bumpCoin = 1; S.picks.push(k);
     PICKS[k].go();
+    document.getElementById("shop-coins").textContent = nice(S.coins);
+    document.getElementById("shop-say").textContent = "left";
     snd("buy", .75, 1);
+    elSkip.disabled = true; elSkip.classList.add("gone");
     for (const o of Object.keys(PICKS)) document.getElementById("pick-" + o).classList.add(o === k ? "got" : "gone");
   }
   function card(line, again) {
@@ -670,6 +667,35 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     g.textAlign = align || "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     g.lineWidth = Math.max(4, size * .24); g.strokeStyle = "#170d05";
     g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y);
+    if (scrise) { const w = g.measureText(s).width, l = x - (align === "left" ? 0 : align === "right" ? w : w / 2); scrise.push({ s, l, r: l + w, t: y - size * .42, b: y + size * .42 }); }
+  }
+  let scrise = null;
+  function room(y, size) {
+    let m = 30;
+    const a = y - size * .55, b = y + size * .55, hit = (t, d) => a < d && b > t;
+    if (S.phase === "down" || S.phase === "up" || S.phase === "plunge") {
+      const r0 = safeTop + 96, seg = Math.min(56, H * .066);
+      if (hit(r0 - 12, r0 + LONG_DIVES.length * seg + 12)) m = 42;
+      if (!SHORT) {
+        const ly = r0 + (S.dive + 1) * seg;
+        g.font = "15px " + FONT;
+        if (hit(ly - 10, ly + 10)) m = Math.max(m, 42 + g.measureText(nice(D().max) + " m").width);
+        if (S.top && hit(safeTop + 112, safeTop + 172)) m = Math.max(m, 70);
+      }
+    }
+    return W - 2 * m;
+  }
+  function guideText(s, y, size, col) {
+    g.font = size + "px " + FONT;
+    if (g.measureText(s).width <= room(y, size)) { text(s, W / 2, y, size, col); return; }
+    const w = s.split(" ");
+    let best = null;
+    for (let i = 1; i < w.length; i++) {
+      const p = [w.slice(0, i).join(" "), w.slice(i).join(" ")], l = Math.max(g.measureText(p[0]).width, g.measureText(p[1]).width);
+      if (!best || l < best.l) best = { p, l };
+    }
+    if (!best) { text(s, W / 2, y, size, col, "center", room(y, size)); return; }
+    best.p.forEach((q, i) => { const yy = y + i * size * 1.15; text(q, W / 2, yy, size, col, "center", room(yy, size)); });
   }
   function drawFish(k, x, y, w, h, face, ph, rot, amp) {
     const im = img[k];
@@ -892,9 +918,8 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
       text("ABYSS ANGLER", W / 2, ty, 56 * p, "#ffc24a", "center", W - 44);
       text("How deep can you go?", W / 2, ty + 41, 23, "#fff6e6");
     }
-    if (S.phase === "start" && S.dive === 1 && !ptr.used && !AUTO) text("Tap to cast", W / 2, H * .72, 32, "#ffffff");
-    if (S.guide && !ptr.steered && S.dive === 0 && (S.phase === "start" || S.phase === "down")) {
-      const im = img.hand, hh = 74 * im.height / im.width, hy = Math.max(H * .80, 540);
+    if (S.phase === "start" || (S.guide && !ptr.steered && S.dive === 0 && S.phase === "down")) {
+      const im = img.hand, hh = 74 * im.height / im.width, hy = Math.min(Math.max(H * .80, 540), H - 90);
       if (S.phase === "start") {
         const b = Math.max(0, Math.sin(S.time * 5)), t = (S.time * 5 / (2 * Math.PI)) % 1;
         g.globalAlpha = clamp(1.2 - t * 1.6, 0, 1); g.lineWidth = 5; g.strokeStyle = "#ffffff"; g.beginPath(); g.arc(W / 2, hy, 14 + t * 34, 0, 7); g.stroke(); g.globalAlpha = 1;
@@ -905,15 +930,15 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
         g.lineCap = "round"; g.lineWidth = 10; g.strokeStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.moveTo(W / 2 - 88, hy - 6); g.lineTo(W / 2 + 88, hy - 6); g.stroke();
         g.drawImage(im, hx - 30, hy - 10, 74, hh);
         text(matchMedia("(pointer: fine)").matches ? "Move to steer" : "Drag to steer", W / 2, hy - 44, 34, "#ffffff", "center", W - 50);
-        text("Slip past the fish to go deeper", W / 2, safeTop + Math.max(142, H * .2), 23, "#fff6e6", "center", W - 90);
+        if (!banner) guideText("Slip past the fish to go deeper", safeTop + Math.max(142, H * .2), 23, "#fff6e6");
       }
     }
     if (banner) {
       const b = banner, k = b.t < .16 ? .4 + b.t / .16 * .72 : 1.12 - Math.min(.12, (b.t - .16) * 1.2);
       g.globalAlpha = clamp((b.d - b.t) * 5, 0, 1);
       const by2 = safeTop + Math.max(swim ? 142 : 132, H * (swim ? .2 : .17));
-      text(b.a, W / 2, by2, 46 * k, b.col, "center", W - 76);
-      if (b.b) text(b.b, W / 2, by2 + 40, 23, "#fff6e6", "center", W - 60);
+      text(b.a, W / 2, by2, 46 * k, b.col, "center", room(by2, 46));
+      if (b.b) guideText(b.b, by2 + 40, 23, "#fff6e6");
       g.globalAlpha = 1;
     }
   }
@@ -925,7 +950,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     canvas.width = pw; canvas.height = Math.round(pw * r.height / r.width);
     scale = pw / W; H = canvas.height / scale;
     stage.style.setProperty("--k", Math.min(1, r.width / 350, r.height / 560).toFixed(3));
-    stage.style.setProperty("--kw", Math.min(1, innerHeight / 372).toFixed(3));
+    stage.style.setProperty("--kw", Math.min(1, innerHeight / 375).toFixed(3));
     safeTop = parseFloat(getComputedStyle(elMute).top) * W / r.width - 12;
     if (!(safeTop > 0)) safeTop = 0;
     if (oldStart) S.cam = camStart();
@@ -940,7 +965,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     if (S.time - S.tapT < .35 && S.phase === "up") goFast();
     S.tapT = S.time;
     if (canvas.setPointerCapture) try { canvas.setPointerCapture(e.pointerId); } catch (x) { }
-    cast();
+    if (!S.dive || S.t > .35) cast();
   });
   canvas.addEventListener("pointermove", e => { if (!AUTO && (ptr.down || e.pointerType === "mouse") && S.phase !== "start") {
       const x = toX(e);
@@ -954,7 +979,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     const k = e.key;
     if (k === "ArrowLeft" || k === "a") { ptr.key = -1; ptr.steered = true; } else if (k === "ArrowRight" || k === "d") { ptr.key = 1; ptr.steered = true; }
     else if (k === " " || k === "Enter") { if (document.activeElement === elMute || document.activeElement === elGet) return; if (S.phase === "up" && !e.repeat) goFast(); } else return;
-    e.preventDefault(); wakeAudio(); ptr.used = true; cast();
+    e.preventDefault(); wakeAudio(); ptr.used = true; if (!e.repeat && (!S.dive || S.t > .35)) cast();
   });
   window.addEventListener("keyup", e => { if (["ArrowLeft", "ArrowRight", "a", "d"].includes(e.key)) ptr.key = 0; });
   elMute.addEventListener("click", () => {
@@ -971,6 +996,7 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
   });
   elGet.addEventListener("click", () => { wakeAudio(); openStores(); });
   for (const k of Object.keys(PICKS)) document.getElementById("pick-" + k).addEventListener("click", () => { wakeAudio(); ptr.used = true; choose(k); });
+  elSkip.addEventListener("click", () => { wakeAudio(); ptr.used = true; choose(null); });
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", () => {
     last = 0; ptr.key = 0;
@@ -1018,8 +1044,30 @@ window.ABYSS_ART = {"boat":"art/boat.webp","lure":"art/lure.webp","lighthouse":"
     resize(); reset(); resize();
     if (AUTO || q.has("proba")) window.ABYSS_PROBA = {
       get stare() { return { phase: S.phase, dive: S.dive, time: S.time, m: metres(S.y), bag: S.bag.map(b => b.k), total: S.total, count: S.count, epic: S.epic, best: S.best, deep: Math.round(S.deepMax), bitten: S.bitten, picks: S.picks, frames, audio: ac && ac.state }; },
-      ruleaza(s, fel) { seed = s; reset(); om = fel === "stangaci" ? t => 195 + 130 * Math.sin(t * 1.85 + s) : fel === "nemiscat" ? still : null; const ev = []; let p = ""; ptr.x = ENTRY; while (S.phase !== "end" && S.time < 400) { step(1 / 60); if (S.phase + S.dive !== p) { p = S.phase + S.dive; if (S.phase === "sell") ev.push([p, +S.time.toFixed(1), Math.round(S.deepest), S.bag.length]); } } om = null; return { time: +S.time.toFixed(1), total: S.total, count: S.count, epic: S.epic, best: S.best, deep: Math.round(S.deepMax), top: S.top ? S.top.r : 0, bitten: S.bitten, picks: S.picks, end: S.phase === "end", ev }; },
-      acum: () => ({ phase: S.phase, dive: S.dive, fast: S.fast, picks: S.picks.slice(), net: S.net, hold: S.hold, bag: S.bag.length }),
+      ruleaza(s, fel) { seed = s; reset(); saver = fel === "strange"; om = fel === "stangaci" ? t => 195 + 130 * Math.sin(t * 1.85 + s) : fel === "slab" ? t => 62 + 34 * Math.sin(t * .7 + s) : fel === "nemiscat" ? still : null; const ev = []; let p = ""; ptr.x = ENTRY; while (S.phase !== "end" && S.time < 400) { step(1 / 60); if (S.phase + S.dive !== p) { p = S.phase + S.dive; if (S.phase === "sell") ev.push([p, +S.time.toFixed(1), Math.round(S.deepest), S.bag.length]); } } om = null; saver = false; return { log: S.log, coins: S.coins, time: +S.time.toFixed(1), total: S.total, count: S.count, epic: S.epic, best: S.best, deep: Math.round(S.deepMax), top: S.top ? S.top.r : 0, bitten: S.bitten, picks: S.picks, end: S.phase === "end", ev }; },
+      acum: () => ({ phase: S.phase, dive: S.dive, fast: S.fast, picks: S.picks.slice(), net: S.net, hold: S.hold, bag: S.bag.length, coins: S.coins, total: S.total, t: S.t }),
+      texte(seeds) {
+        const rau = {}, vazute = new Set();
+        const rr0 = canvas.getBoundingClientRect(), k = W / rr0.width, butoane = () => [elMute, elGet].filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return { s: e.id, buton: 1, l: (r.left - rr0.left) * k, r: (r.right - rr0.left) * k, t: (r.top - rr0.top) * k, b: (r.bottom - rr0.top) * k }; });
+        for (const s of seeds) {
+          seed = s; reset(); S.guide = s % 2 === 1; let n = 0; om = s % 3 === 0 ? still : null;
+          while (S.phase !== "end" && S.time < 400) {
+            step(1 / 60);
+            if (n++ % 15 || S.phase === "shop") continue;
+            const plutesc = new Set(texts.map(p => p.s));
+            scrise = []; draw(); const l = scrise.concat(butoane()); scrise = null;
+            if (S.phase === "down" || S.phase === "up") l.push({ s: "rigla", l: W - 28, r: W - 14, t: safeTop + 96, b: safeTop + 96 + LONG_DIVES.length * Math.min(56, H * .066) });
+            for (let i = 0; i < l.length; i++) {
+              const a = l[i]; vazute.add(a.s.replace(/[\d,]+/g, "#"));
+              if (plutesc.has(a.s)) continue;
+              if (!a.buton && (a.l < 3 || a.r > W - 3 || a.t < 0 || a.b > H)) rau[a.s + " iese"] = 1;
+              for (let j = i + 1; j < l.length; j++) { const b = l[j]; if (!plutesc.has(b.s) && a.l < b.r + 2 && b.l < a.r + 2 && a.t < b.b && b.t < a.b) rau[(a.s + " × " + b.s).replace(/[\d,]+/g, "#")] = 1; }
+            }
+          }
+        }
+        om = null;
+        return { rau: Object.keys(rau), vazute: vazute.size };
+      },
       sunete() { return Object.keys(RECIPE).map(k => { const a = bake(k); let m = 0, r = 0; for (const v of a) { m = Math.max(m, Math.abs(v)); r += v * v; } return [k, +(a.length / RATE).toFixed(2), +m.toFixed(2), +Math.sqrt(r / a.length).toFixed(3)]; }); }
     };
     if (STARE) {

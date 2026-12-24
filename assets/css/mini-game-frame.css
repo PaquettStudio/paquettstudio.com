@@ -16,7 +16,8 @@ html:not(.embedded) .site-line {
 .site-line a { display: inline-block; padding: 3px 6px; color: #22c8ff; }
 /* Phones held upright: the game covers the whole width and a swipe on it steers instead of scrolling,
    so the line could never be reached. It stays on the first screen and the game takes the rest. */
-@media (max-aspect-ratio: 62/100) {
+/* The same screens on which the game's style.css leaves it without a frame */
+@media (max-aspect-ratio: 62/100), (max-aspect-ratio: 3/4) and (max-width: 499px) {
   html:not(.embedded) body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
   html:not(.embedded) #stage { flex: 1 1 0; min-height: 0; height: auto; align-self: stretch; }
 }
