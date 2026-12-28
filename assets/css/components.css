@@ -379,13 +379,13 @@
 .shop-help img { flex: none; width: 44px; height: 44px; padding: 5px; border-radius: 12px; background: var(--cream); }
 .shop-help b { display: block; color: var(--text); }
 .shop-note { max-width: 70ch; margin: 24px 0 0; color: var(--text-soft); font-size: 0.95rem; }
-@media (max-width: 899px) {
+@media (max-width: 1179px) {
   /* Packs side by side, swiped like the screenshots */
   .shop .shop-packs {
     display: flex; align-items: flex-start; gap: 16px; margin-inline: calc(var(--gutter) * -1); padding: 24px var(--gutter) 34px; overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
   }
-  .shop-packs > .shop-card { flex: none; width: min(84%, 340px); scroll-snap-align: start; grid-template-columns: minmax(0, 1fr); }
+  .shop-packs > .shop-card { flex: none; width: min(84%, 340px); padding-bottom: 88px; scroll-snap-align: start; grid-template-columns: minmax(0, 1fr); }
   .shop-packs > .shop-card > * { grid-column: 1 / -1; }
   .shop-packs > .shop-card > .shop-art { justify-self: center; }
   .shop-forever ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
@@ -393,8 +393,29 @@
   .shop .section-head { margin-bottom: 12px; }
   .shop-pair { margin-top: 20px; }
 }
+@media (max-width: 479px) { .shop-gems ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 389px) {
+  .shop-packs > .shop-card { width: 90%; padding-inline: 12px; }
+  .shop-pair > .shop-card { grid-template-columns: 92px minmax(0, 1fr); }
+  .shop-pair > .shop-card > .shop-art { width: 92px; height: 92px; }
+  .shop-items { gap: 6px; }
+  .shop-items b { font-size: 1rem; }
+  .shop-forever ul { grid-template-columns: minmax(0, 1fr); }
+  .is-plus > .shop-price b { font-size: 1.15rem; }
+}
+@media (max-width: 349px) {
+  .shop-packs > .shop-card { width: 100%; }
+  .shop-items b { font-size: 0.95rem; }
+  .shop-items span { font-size: 0.68rem; }
+  .shop-price span { font-size: 0.8rem; }
+  .is-plus > .shop-price b { font-size: 1rem; }
+}
+@media (min-width: 760px) and (max-width: 1179px) {
+  .shop-pair { grid-template-columns: 1.25fr 1fr; gap: 24px; }
+  .shop-gems ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 @media (min-width: 560px) { .shop-help ul { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 900px) {
+@media (min-width: 1180px) {
   /* Three small packs as upright cards, then the four big ones two by two */
   .shop-packs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 44px 24px; }
   .shop-packs > li { grid-column: span 2; }
