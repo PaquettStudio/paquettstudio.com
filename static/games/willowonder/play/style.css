@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+html { background: #0f2e36; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  display: grid; place-items: center;
+  font-family: system-ui, sans-serif; color: #fff4dc;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+/* The village, out of focus, on both sides of the upright game */
+body::before { content: ""; position: fixed; inset: -40px; z-index: -1; background: #0f2e36 url("forest.webp") center / cover; filter: blur(14px) brightness(0.55); }
+
+/* The game is made for upright screens from 9:16 to 9:19.5 */
+#stage {
+  --room: 100vh; --w: min(100vw, var(--room) * 9 / 16);
+  position: relative; overflow: hidden; width: var(--w); height: min(var(--room), var(--w) * 19.5 / 9); background: #0f2e36;
+}
+@supports (height: 100dvh) { #stage { --room: 100dvh; } }
+@media (min-aspect-ratio: 3/4) and (min-height: 700px) {
+  #stage { --room: min(96vh, 1100px); border-radius: 26px; box-shadow: 0 0 0 4px #fff4dc, 0 0 0 9px #6b3f1d, 0 24px 60px rgba(3, 14, 18, 0.6); }
+}
+canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: 0; }
+
+#load {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px;
+  background: #0f2e36 url("forest.webp") center / cover; box-shadow: inset 0 0 0 100vmax rgba(15, 46, 54, 0.45); text-align: center; transition: opacity 0.4s;
+}
+#load[hidden] { display: none; }
+#load.done { opacity: 0; pointer-events: none; }
+#load img { width: min(86%, 420px); height: auto; margin-bottom: 8vh; }
+#load p { margin: 0; max-width: 32ch; font-size: 1.05rem; line-height: 1.4; text-shadow: 0 1px 3px #0f2e36; }
+#load a { position: absolute; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 8px 12px; color: #fff4dc; font-size: 0.8rem; }
+#bar { width: min(70%, 320px); height: 20px; padding: 4px; border-radius: 99px; background: #17404a; box-shadow: 0 0 0 3px #fff4dc; }
+#bar i { display: block; width: 0; min-width: 12px; height: 100%; border-radius: 99px; background: linear-gradient(#8be36f, #58c443); transition: width 0.25s; }
+#load.failed #bar { display: none; }
+#again { min-height: 48px; padding: 10px 28px; border: 0; border-radius: 99px; background: #58c443; color: #123a0e; font: 700 1.05rem/1 system-ui, sans-serif; cursor: pointer; }
+#again[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #load, #bar i { transition: none; } }

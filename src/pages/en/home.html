@@ -40,13 +40,23 @@
 <section class="section" aria-labelledby="next-title">
   <header class="section-head reveal">
     <p class="kicker">Coming next</p>
-    <h2 id="next-title">Something stirs…</h2>
+    <h2 id="next-title">Someone is waiting behind the glass</h2>
   </header>
   <div class="reveal">
-    <article class="next-card panel sweep glitch-on-hover" tabindex="0">
-      <div class="next-silhouette" aria-hidden="true"></div>
-      <h3 class="glitch" data-t="??? — in development">??? — in development</h3>
-      <p>Our next world is taking shape. No names yet, only whispers.</p>
+    <article class="game-card panel sweep" data-tilt>
+      <a class="game-media" href="{{ links.willowonder }}" tabindex="-1" aria-hidden="true">
+        <img src="/assets/img/willowonder/card.webp" alt="" width="1024" height="500" loading="lazy" decoding="async">
+        <span class="seal">In development</span>
+      </a>
+      <div class="game-body">
+        <h3><a href="{{ links.willowonder }}">Willowonder</a></h3>
+        <p>A match-3 adventure. Free lost friends from the glass, one puzzle at a time, and bring their village home. The first two rescues are playable right here.</p>
+        <ul class="platforms" aria-label="Planned platforms"><li>Android</li><li>iPhone</li></ul>
+        <div class="btn-row start">
+          <a class="btn btn-primary" href="{{ links.willowonder }}#play-now">Play the teaser</a>
+          <a class="btn btn-ghost" href="{{ links.willowonder }}">About the game</a>
+        </div>
+      </div>
     </article>
   </div>
 </section>

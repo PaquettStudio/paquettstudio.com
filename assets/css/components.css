@@ -266,6 +266,12 @@
   .play-frame { grid-area: frame; width: clamp(320px, (100vh - var(--header-h) - 40px) * 0.6, 360px); }
 }
 
+/* The Willowonder teaser is a taller game, and its cover is upright */
+.play-tall .play-frame { width: clamp(300px, min(100%, (100vh - var(--header-h) - 40px) * 0.5625), 380px); aspect-ratio: 9 / 16; background: #0f2e36; }
+.play-tall .play-cover img { object-position: center top; }
+.play-tall .play-cover-btn { margin-top: 96%; }
+.play-note { max-width: 40ch; margin: 14px 0 0; color: var(--text-soft); font-size: 0.95rem; }
+
 .official-card { display: grid; justify-items: start; gap: 18px; padding: clamp(24px, 5vw, 48px); border-color: rgba(255, 207, 122, 0.35); }
 .official-head { display: flex; align-items: center; gap: 14px; }
 .official-head h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); }
