@@ -323,6 +323,93 @@
 .official-list a { overflow-wrap: anywhere; }
 .play-card h2 { margin: 0; font-size: clamp(1.6rem, 4.5vw, 2.6rem); }
 
+/* Slabfall's shop list, in the colours of the game's own shop. The markup is written by tools/magazin_site.py in the game's repository. */
+.shop { --ink: #3b1f47; --ink-soft: #6a5272; --cream: #fff6e2; --amber: #ffb52e; }
+.shop .lead { max-width: 60ch; margin: 18px 0 0; }
+.shop ul { margin: 0; padding: 0; list-style: none; }
+.shop-packs { display: grid; gap: 44px 24px; }
+.shop-card {
+  position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; align-content: start;
+  padding: 40px 16px 72px; border-radius: 22px; border: 3px solid var(--amber); background: var(--cream); color: var(--ink);
+  box-shadow: 0 6px 0 #d18508, 0 26px 50px rgba(0, 0, 0, 0.4);
+}
+.shop-card > * { grid-column: 1 / -1; margin: 0; }
+.shop-card > h3 {
+  position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90%; padding: 9px 24px;
+  border-radius: 999px; background: var(--ribbon); color: #fff; font-size: 1.12rem; line-height: 1.1; text-align: center; box-shadow: 0 3px 0 rgba(43, 20, 54, 0.35);
+}
+.shop-card > .shop-art { grid-column: 1; width: 116px; height: 116px; }
+.shop-card > .shop-items, .shop-card > .shop-perks, .shop-art + .shop-text { grid-column: 2; }
+.shop-card > .shop-for { color: var(--ink-soft); font-weight: 600; text-align: center; }
+.shop-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.shop-items li { display: grid; justify-items: center; align-content: start; padding: 7px 2px 8px; border-radius: 12px; border: 2px solid #ece0dc; background: #fff; text-align: center; }
+.shop-items img { width: 34px; height: 34px; }
+.shop-items b { font-size: 1.08rem; line-height: 1.25; }
+.shop-items span { color: var(--ink-soft); font-size: 0.74rem; line-height: 1.2; }
+.shop-forever { padding: 12px 14px; border-radius: 14px; background: #ffe2a1; }
+.shop-forever p { margin: 0 0 8px; font-weight: 700; }
+.shop-forever ul { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.shop-forever li { display: flex; align-items: center; gap: 7px; font-size: 0.92rem; font-weight: 600; line-height: 1.25; }
+.shop-forever img { width: 32px; height: 32px; border-radius: 7px; }
+.shop-forever .wide { flex-basis: 100%; }
+.shop-forever .wide img { width: 24px; height: 24px; }
+/* Pinned to the bottom, so prices line up across cards of different heights */
+.shop-card > .shop-price { position: absolute; inset: auto 0 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 2px dashed #e6cfa6; }
+.shop-price span { color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; }
+.shop-price b { font-size: 1.4rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.shop-text { font-weight: 500; }
+.shop-small { color: var(--ink-soft); font-size: 0.9rem; line-height: 1.5; }
+.shop-card a { color: #1f5f9e; }
+.shop-perks { display: grid; gap: 8px; }
+.shop-perks li { display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 1.3; }
+.shop-perks img { flex: none; width: 28px; height: 28px; }
+.shop-card.is-plus { background: #ffe3e6; border-color: #f2a3c4; box-shadow: 0 6px 0 #d3589a, 0 26px 50px rgba(0, 0, 0, 0.4); }
+.shop-pair { display: grid; gap: 34px 20px; margin-top: 40px; }
+.shop-card.shop-gems { margin-top: 40px; padding-bottom: 16px; }
+.shop-gems > .shop-text { text-align: center; }
+.shop-gems ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shop-gems li { display: grid; justify-items: center; padding: 8px 4px 12px; border-radius: 16px; background: #fff; text-align: center; line-height: 1.3; }
+.shop-gems img { width: 88px; height: 88px; }
+.shop-gems span { font-size: 0.95rem; font-weight: 600; }
+.shop-gems b { font-size: 1.1rem; font-weight: 700; }
+.shop-help { margin-top: 36px; }
+.shop-help h3 { margin-bottom: 14px; }
+.shop-help ul { display: grid; gap: 12px 24px; }
+.shop-help li { display: flex; align-items: center; gap: 12px; color: var(--text-soft); line-height: 1.35; }
+.shop-help img { flex: none; width: 44px; height: 44px; padding: 5px; border-radius: 12px; background: var(--cream); }
+.shop-help b { display: block; color: var(--text); }
+.shop-note { max-width: 70ch; margin: 24px 0 0; color: var(--text-soft); font-size: 0.95rem; }
+@media (max-width: 899px) {
+  /* Packs side by side, swiped like the screenshots */
+  .shop .shop-packs {
+    display: flex; align-items: flex-start; gap: 16px; margin-inline: calc(var(--gutter) * -1); padding: 24px var(--gutter) 34px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+  .shop-packs > .shop-card { flex: none; width: min(84%, 340px); scroll-snap-align: start; grid-template-columns: minmax(0, 1fr); }
+  .shop-packs > .shop-card > * { grid-column: 1 / -1; }
+  .shop-packs > .shop-card > .shop-art { justify-self: center; }
+  .shop-forever ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+  .shop-forever .wide { grid-column: 1 / -1; }
+  .shop .section-head { margin-bottom: 12px; }
+  .shop-pair { margin-top: 20px; }
+}
+@media (min-width: 560px) { .shop-help ul { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) {
+  /* Three small packs as upright cards, then the four big ones two by two */
+  .shop-packs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 44px 24px; }
+  .shop-packs > li { grid-column: span 2; }
+  .shop-packs > .is-big { grid-column: span 3; grid-template-columns: 156px minmax(0, 1fr); padding: 44px 24px 78px; }
+  .is-big > .shop-art { width: 156px; height: 156px; }
+  .shop-packs > li:not(.is-big) { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .shop-packs > li:not(.is-big) > * { grid-column: 1 / -1; }
+  .shop-packs > li:not(.is-big) > .shop-art { justify-self: center; width: 140px; height: 140px; }
+  .shop-pair { grid-template-columns: 1.25fr 1fr; gap: 24px; margin-top: 48px; }
+  .shop-card.shop-gems { margin-top: 48px; padding: 44px 24px 24px; }
+  .shop-gems ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .shop-gems img { width: 112px; height: 112px; }
+  .shop-help ul { grid-template-columns: repeat(4, 1fr); }
+}
+
 /* Legal pages and report page */
 .translation-notice {
   margin-top: 24px; margin-bottom: 0; padding: 14px 18px !important; border-radius: 12px;

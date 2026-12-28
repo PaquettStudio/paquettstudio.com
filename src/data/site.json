@@ -24,6 +24,7 @@
       "name": "Slabfall",
       "googlePlay": "https://play.google.com/store/apps/details?id=com.paquettstudio.slabfall",
       "privacyPolicy": "https://slabfall-api.paquettstudio.workers.dev/privacy",
+      "terms": "https://slabfall-api.paquettstudio.workers.dev/terms",
       "support": "https://slabfall-api.paquettstudio.workers.dev/support"
     }
   },

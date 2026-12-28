@@ -133,3 +133,17 @@ test('the Slabfall level is complete, small, and allowed to talk to this site on
   const js = await readFile(join(dir, 'game.js'), 'utf8');
   assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(js), 'stores and sends nothing');
 });
+
+test('the Slabfall shop list has every product once, with its price, and sells nothing on the site', async () => {
+  const ids = ['pack.starter', 'pack.rush', 'pack.boss', 'pack.builder', 'pack.master', 'pack.titan', 'pack.legend',
+    'gems.80', 'gems.220', 'gems.480', 'gems.1050', 'gems.2800', 'gems.6000', 'noads', 'plus.monthly'].map(id => `slabfall.${id}`);
+  for (const lang of ['en', 'ro']) {
+    const page = await readFile(join(root, 'src/pages', lang, 'slabfall.html'), 'utf8');
+    const shop = page.match(/<!-- shop:start -->([\s\S]*)<!-- shop:end -->/)[1];
+    assert.deepEqual([...shop.matchAll(/data-product="([^"]+)"/g)].map(m => m[1]).sort(), [...ids].sort(), lang);
+    const prices = [...shop.matchAll(/<b>(?:US\$)?(\d+[.,]99)[^<]*<\/b>/g)].map(m => m[1].replace(',', '.'));
+    assert.deepEqual(prices, ['1.99', '4.99', '4.99', '9.99', '19.99', '49.99', '99.99', '2.99', '4.99', '1.99', '4.99', '9.99', '19.99', '49.99', '99.99'], lang);
+    assert.ok(!/<(button|form|input)\b/.test(shop), 'packs are bought in the game only');
+    for (const [, src] of shop.matchAll(/src="\/(assets\/[^"]+)"/g)) assert.ok((await stat(join(root, src))).size < 40 * 1024, src);
+  }
+});
