@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob: data:; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'">
+<meta name="description" content="Match pieces, crack the glass and bring the first two friends home. The beginning of Willowonder, right in your browser.">
+<meta name="theme-color" content="#0f2e36">
+<title>Play Willowonder</title>
+<link rel="icon" href="icon.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/mini-game-frame.css">
+<script src="/assets/js/mini-game-frame.js"></script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="unity-canvas" width="540" height="960" role="img" aria-label="Willowonder: a match-3 game played with the mouse or a finger"></canvas>
+  <section id="load">
+    <img src="logo.webp" alt="Willowonder: The Lost Kingdom" width="640" height="400">
+    <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <p id="say" role="status">Loading the forest…</p>
+    <button id="again" type="button" hidden>Try again</button>
+    <noscript><p>The game needs JavaScript. Please switch it on for this page.</p></noscript>
+    <a href="licences.txt" target="_blank" rel="noopener">Licences</a>
+  </section>
+</main>
+<script src="start.js" data-loader="Build/39670a47d014c57d1742c36d767eca4a.loader.js" data-data="Build/c97230dbadfc58bd118904b52357d3d7.data.unityweb" data-framework="Build/ee262f4deda69c8c2255fadccc43d852.framework.js.unityweb" data-code="Build/21c7e2d7a3d4ce8f6acafdcb9ff830eb.wasm.unityweb" data-version="0.1.0"></script>
+<footer class="site-line">
+  <p><a href="/games/willowonder/">Back to paquettstudio.com</a></p>
+  <!--legal-line-->
+</footer>
+</body>
+</html>
