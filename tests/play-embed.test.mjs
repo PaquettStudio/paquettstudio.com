@@ -1,6 +1,6 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, mkdir, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,4 +72,28 @@ test('the release gate asks the game page for the company footer, and rejects ex
   await writeFile(join(dir, GAME, 'index.html'), '<title>T</title><meta name="description" content="D"><script src="https://cdn.example.com/x.js"></script>');
   const about = (await checkSite(dir, { strict: true })).filter(e => e.includes(GAME));
   assert.deepEqual(about.sort(), [`External resource in ${GAME}/index.html: https://cdn.example.com/x.js`, `Footer incomplete in ${GAME}/index.html`]);
+});
+
+test('the Willowonder page offers its teaser, and nothing of it loads before Play is pressed', async () => {
+  const teaser = await readFile(join(out, 'games/willowonder/index.html'), 'utf8');
+  assert.ok(teaser.includes('href="#play-now"') && teaser.includes('id="play-now"'));
+  assert.ok(teaser.includes('data-play-src="/games/willowonder/play/"') && !teaser.includes('<iframe'));
+  assert.ok(!/apps\.apple\.com|play\.google\.com/.test(teaser), 'the game is not in a store yet');
+  const home = await readFile(join(out, 'index.html'), 'utf8');
+  assert.ok(home.includes('href="/games/willowonder/#play-now"') && !home.includes('???'));
+});
+
+test('the Willowonder teaser is complete, small enough and allowed to talk to this site only', async () => {
+  const dir = join(out, 'games/willowonder/play');
+  const html = await readFile(join(dir, 'index.html'), 'utf8');
+  const files = [...html.matchAll(/data-(?:loader|data|framework|code)="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(files.length, 4);
+  let bytes = 0;
+  for (const f of files) bytes += (await stat(join(dir, f))).size;
+  assert.ok(bytes > 1e6 && bytes < 20 * 1024 * 1024, `${bytes} bytes`);
+  // Nothing of an older build is left behind.
+  assert.deepEqual((await readdir(join(dir, 'Build'))).sort(), files.map(f => f.replace('Build/', '')).sort());
+  assert.ok(html.includes("default-src 'none'") && html.includes("connect-src 'self' blob: data:;"));
+  assert.ok(!/<script(?![^>]*\bsrc=)/.test(html), 'no inline script: the page forbids it');
+  assert.ok(html.includes('<a href="/games/willowonder/">Back to paquettstudio.com</a>') && html.includes('Company No.'));
 });
