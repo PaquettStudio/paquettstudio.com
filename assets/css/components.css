@@ -106,6 +106,10 @@
 @media (min-width: 860px) { .game-media { aspect-ratio: auto; min-height: 380px; } }
 .game-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
 .game-card:hover .game-media img { transform: scale(1.04); }
+/* A picture with a logo in it: nearly square beside the text and on phones, wide in between, so the logo is never cut */
+.game-media picture { display: contents; }
+@media (max-width: 519px) { .game-media.with-logo { aspect-ratio: 1; } .game-media.with-logo .seal { top: 7px; left: 8px; } }
+@media (min-width: 520px) and (max-width: 859px) { .game-media.with-logo { aspect-ratio: 1024 / 500; } }
 .seal {
   position: absolute; top: 14px; left: 14px; z-index: 1;
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
@@ -196,6 +200,39 @@
 /* The Play badge PNG carries its own transparent padding; scale it so both badges look the same size */
 .store-badges .badge-google { height: 74px; margin: -12px -10px; }
 
+/* Willowonder: its characters fill more of the picture, so the text keeps to the free space beside or under them */
+.hero-friends .lead { text-wrap: balance; }
+@media (max-width: 599px) {
+  .hero-friends { min-height: 0; }
+  .hero-friends .game-hero-media { position: relative; inset: auto; aspect-ratio: 800 / 760; -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 86%, transparent 100%); }
+  .hero-friends .game-hero-media img { position: absolute; inset: 0; object-position: center 20%; }
+  .hero-friends .game-hero-media::after { background: linear-gradient(180deg, rgba(4, 3, 8, 0.35) 0%, rgba(4, 3, 8, 0) 16%); }
+  .hero-friends .game-hero-inner { padding-top: 10px; }
+  /* Bramble is already in the picture right above */
+  .hero-friends .app-icon { display: none; }
+}
+@media (min-width: 600px) {
+  .hero-friends .game-hero-inner > * { max-width: calc(47vw - var(--gutter)); }
+  /* The picture melts into the page on the left and at the bottom */
+  .hero-friends .game-hero-media {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 var(--melt, 48%)), linear-gradient(180deg, #000 80%, transparent 100%); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 var(--melt, 48%)), linear-gradient(180deg, #000 80%, transparent 100%); mask-composite: intersect;
+  }
+  .hero-friends .game-hero-media::after { background: linear-gradient(180deg, rgba(4, 3, 8, 0.3) 0%, rgba(4, 3, 8, 0) 20%); }
+  .hero-friends .game-hero-inner > .lead { max-width: min(36em, 47vw - var(--gutter)); }
+  .hero-friends .game-hero-inner > .title-game { max-width: 7.5em; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero-friends { min-height: min(92svh, 760px); }
+  .hero-friends .title-game { font-size: clamp(2.2rem, 6.2vw, 6rem); }
+  .hero-friends .game-hero-media { left: auto; width: 52%; --melt: 30%; }
+  .hero-friends .game-hero-media img { object-position: 75% top; }
+}
+@media (min-width: 900px) {
+  /* Not taller than the width allows, or the friends on the right would be cut off */
+  .hero-friends { min-height: min(92svh, 920px, 78vw); }
+  .hero-friends .game-hero-media img { object-position: 75% 75%; }
+}
 .about-grid { display: grid; gap: 28px; }
 @media (min-width: 860px) { .about-grid { grid-template-columns: 1.4fr 1fr; gap: 64px; align-items: start; } }
 .about-text { color: var(--text-soft); font-size: 1.05rem; max-width: 62ch; }
