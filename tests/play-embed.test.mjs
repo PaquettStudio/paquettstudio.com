@@ -97,3 +97,39 @@ test('the Willowonder teaser is complete, small enough and allowed to talk to th
   assert.ok(!/<script(?![^>]*\bsrc=)/.test(html), 'no inline script: the page forbids it');
   assert.ok(html.includes('<a href="/games/willowonder/">Back to paquettstudio.com</a>') && html.includes('Company No.'));
 });
+
+test('the Slabfall page links its store page, offers a level, and loads nothing of it before Play is pressed', async () => {
+  const slabfall = await readFile(join(out, 'games/slabfall/index.html'), 'utf8');
+  const store = 'https://play.google.com/store/apps/details?id=com.paquettstudio.slabfall';
+  assert.ok(slabfall.includes(`href="${store}"`));
+  assert.ok(slabfall.includes('href="#play-now"') && slabfall.includes('id="play-now"'));
+  assert.ok(slabfall.includes('data-play-src="/games/slabfall/play/"') && !slabfall.includes('<iframe'));
+  const home = await readFile(join(out, 'index.html'), 'utf8');
+  assert.ok(home.includes('href="/games/slabfall/"') && home.includes(`href="${store}"`));
+});
+
+test('search engines are told only about the stores where a game can be downloaded', async () => {
+  const site = JSON.parse(await readFile(join(root, 'src/data/site.json'), 'utf8'));
+  const about = async game => [...(await readFile(join(out, 'games', game, 'index.html'), 'utf8')).matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+    .map(m => JSON.parse(m[1])).find(d => d['@type'] === 'VideoGame');
+  for (const [folder, key] of [['abyss-angler', 'abyssAngler'], ['slabfall', 'slabfall']]) {
+    const { appStore, googlePlay } = site.games[key];
+    const ld = await about(folder);
+    assert.deepEqual(ld.sameAs, [appStore, googlePlay].filter(Boolean), folder);
+    assert.deepEqual(ld.gamePlatform, [appStore && 'iOS', googlePlay && 'Android'].filter(Boolean), folder);
+  }
+});
+
+test('the Slabfall level is complete, small, and allowed to talk to this site only', async () => {
+  const dir = join(out, 'games/slabfall/play');
+  assert.deepEqual((await readdir(dir)).sort(), ['OFL.txt', 'fira.woff', 'game.js', 'icon.jpg', 'index.html', 'style.css']);
+  let bytes = 0;
+  for (const f of await readdir(dir)) bytes += (await stat(join(dir, f))).size;
+  assert.ok(bytes < 200 * 1024, `${bytes} bytes`);
+  const html = await readFile(join(dir, 'index.html'), 'utf8');
+  assert.ok(html.includes("default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'"));
+  assert.ok(!/<script(?![^>]*\bsrc=)/.test(html), 'no inline script: the page forbids it');
+  assert.ok(html.includes('<a href="/games/slabfall/">Back to paquettstudio.com</a>') && html.includes('Company No.'));
+  const js = await readFile(join(dir, 'game.js'), 'utf8');
+  assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(js), 'stores and sends nothing');
+});

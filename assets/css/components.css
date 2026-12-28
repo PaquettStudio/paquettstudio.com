@@ -270,6 +270,9 @@
 .play-tall .play-frame { width: clamp(300px, min(100%, (100vh - var(--header-h) - 40px) * 0.5625), 380px); aspect-ratio: 9 / 16; background: #0f2e36; }
 .play-tall .play-cover img { object-position: center top; }
 .play-tall .play-cover-btn { margin-top: 96%; }
+.play-slabfall .play-frame { background: #3b1d4a; }
+/* Two released games stand one under the other */
+#games .reveal + .reveal { margin-top: clamp(20px, 3vw, 36px); }
 .play-note { max-width: 40ch; margin: 14px 0 0; color: var(--text-soft); font-size: 0.95rem; }
 
 .official-card { display: grid; justify-items: start; gap: 18px; padding: clamp(24px, 5vw, 48px); border-color: rgba(255, 207, 122, 0.35); }

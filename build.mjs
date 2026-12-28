@@ -12,6 +12,7 @@ const OG_LOCALES = { en: 'en_GB', ro: 'ro_RO' };
 const ROUTES = {
   home: '/',
   game: '/games/abyss-angler/',
+  slabfall: '/games/slabfall/',
   willowonder: '/games/willowonder/',
   terms: '/legal/terms/',
   privacy: '/legal/privacy/',
@@ -69,17 +70,19 @@ export function organizationLd(site) {
 export function videoGameLd(site, gameKey, url) {
   const g = site.games[gameKey];
   const org = organizationLd(site);
+  // Only the stores where the game can already be downloaded.
+  const platforms = [g.appStore && 'iOS', g.googlePlay && 'Android'].filter(Boolean);
   return {
     '@context': 'https://schema.org',
     '@type': 'VideoGame',
     name: g.name,
     url: `${site.baseUrl}${url}`,
-    gamePlatform: ['iOS', 'Android'],
-    operatingSystem: 'iOS, Android',
+    gamePlatform: platforms,
+    operatingSystem: platforms.join(', '),
     applicationCategory: 'GameApplication',
     author: { '@type': 'Organization', name: org.name, legalName: org.legalName, url: org.url },
     publisher: { '@type': 'Organization', name: org.name, legalName: org.legalName, url: org.url },
-    sameAs: [g.appStore, g.googlePlay],
+    sameAs: [g.appStore, g.googlePlay].filter(Boolean),
   };
 }
 

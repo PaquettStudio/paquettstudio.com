@@ -1,5 +1,6 @@
-// Copies a new version of a browser mini game into static/: node scripts/sync-mini-game.mjs <path to its play/ folder> [abyss-angler|willowonder]
+// Copies a new version of a browser mini game into static/: node scripts/sync-mini-game.mjs <path to its play/ folder> [abyss-angler|willowonder|slabfall]
 // Willowonder comes from Tools/teaser.ps1 of its own project: the folder Builds/Web.
+// Slabfall comes from tools/joc_site.py of its own project.
 // The copy of its index.html gets the few lines that show the company details when the game is opened on its own.
 // The company details themselves are not written here: build.mjs takes them from the footer in src/layout.html.
 import { access, cp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -12,6 +13,7 @@ export const LEGAL_LINE_MARK = '<!--legal-line-->';
 export const MINI_GAMES = {
   'abyss-angler': ['index.html', 'game.js', 'style.css'],
   willowonder: ['index.html', 'start.js', 'style.css', 'licences.txt', 'Build'],
+  slabfall: ['index.html', 'game.js', 'style.css', 'fira.woff', 'OFL.txt', 'icon.jpg'],
 };
 
 const HEAD = `<link rel="stylesheet" href="/assets/css/mini-game-frame.css">

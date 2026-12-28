@@ -1,0 +1,3 @@
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #3b1d4a; }
+#stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
