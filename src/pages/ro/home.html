@@ -40,13 +40,23 @@
 <section class="section" aria-labelledby="next-title">
   <header class="section-head reveal">
     <p class="kicker">Urmează</p>
-    <h2 id="next-title">Ceva se mișcă…</h2>
+    <h2 id="next-title">Cineva așteaptă în spatele sticlei</h2>
   </header>
   <div class="reveal">
-    <article class="next-card panel sweep glitch-on-hover" tabindex="0">
-      <div class="next-silhouette" aria-hidden="true"></div>
-      <h3 class="glitch" data-t="??? — în dezvoltare">??? — în dezvoltare</h3>
-      <p>Următoarea noastră lume prinde contur. Încă fără nume, doar șoapte.</p>
+    <article class="game-card panel sweep" data-tilt>
+      <a class="game-media" href="{{ links.willowonder }}" tabindex="-1" aria-hidden="true">
+        <img src="/assets/img/willowonder/card.webp" alt="" width="1024" height="500" loading="lazy" decoding="async">
+        <span class="seal">În lucru</span>
+      </a>
+      <div class="game-body">
+        <h3><a href="{{ links.willowonder }}">Willowonder</a></h3>
+        <p>O aventură match-3. Eliberează prietenii pierduți din sticlă, puzzle cu puzzle, și adu-le satul înapoi acasă. Primele două salvări se joacă chiar aici.</p>
+        <ul class="platforms" aria-label="Platforme plănuite"><li>Android</li><li>iPhone</li></ul>
+        <div class="btn-row start">
+          <a class="btn btn-primary" href="{{ links.willowonder }}#play-now">Joacă teaserul</a>
+          <a class="btn btn-ghost" href="{{ links.willowonder }}">Despre joc</a>
+        </div>
+      </div>
     </article>
   </div>
 </section>
