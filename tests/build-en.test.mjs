@@ -31,9 +31,9 @@ test('pages carry no language switch, no hreflang and no language redirect', asy
   }
 });
 
-test('the sitemap lists the eight English pages without language alternates', async () => {
+test('the sitemap lists the nine English pages without language alternates', async () => {
   const xml = await read('sitemap.xml');
-  assert.equal(xml.match(/<url>/g).length, 8);
+  assert.equal(xml.match(/<url>/g).length, 9);
   assert.ok(!xml.includes('<xhtml:link'));
   assert.ok(!xml.includes('/ro/'));
 });
